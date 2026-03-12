@@ -144,14 +144,14 @@ const MarketTerminal = () => {
           {[...Array(5)].map((_, i) => (
             <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#f43f5e" }}>
               <span>152.{(50+i).toString()}</span>
-              <span>{(Math.random()*100).toFixed(0)}</span>
+              <span>{((i * 17) % 80 + 10).toFixed(0)}</span>
             </div>
           ))}
           <div style={{ height: 1, background: "rgba(255,255,255,0.1)", margin: "8px 0" }} />
           {[...Array(5)].map((_, i) => (
             <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#34d399" }}>
               <span>152.{(40-i).toString()}</span>
-              <span>{(Math.random()*100).toFixed(0)}</span>
+              <span>{((i * 23) % 80 + 5).toFixed(0)}</span>
             </div>
           ))}
         </div>
@@ -221,7 +221,7 @@ const FreelanceDashboard = ({ domain }) => {
             <span className="badge badge--success">Drafting</span>
           </div>
           <p style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 16 }}>
-            "I've reviewed your current stack and propose a complete migration to Next.js for better SEO and performance..."
+            &quot;I&apos;ve reviewed your current stack and propose a complete migration to Next.js for better SEO and performance...&quot;
           </p>
           <div style={{ display: "flex", gap: 12 }}>
             <button className="btn btn-primary btn--sm">Send Proposal</button>

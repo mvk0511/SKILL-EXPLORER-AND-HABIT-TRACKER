@@ -122,7 +122,7 @@ export default function LoginPage() {
         </form>
 
         <div className={styles.footer}>
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/signup" className={styles.footerLink}>
             Sign up
           </Link>

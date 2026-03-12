@@ -214,7 +214,7 @@ function ProjectSection({ domain }) {
       {/* Virtual Machine simulation */}
       <h3 className={styles.stepsTitle} style={{ marginTop: 40 }}>⚡ Virtual Practice Environment</h3>
       <p className={styles.sectionSubtitle} style={{ marginBottom: 20 }}>
-        Launch your virtual {domain.name} workstation to practice what you've learned.
+        Launch your virtual {domain.name} workstation to practice what you&apos;ve learned.
       </p>
       <VirtualMachine domain={domain} type={domain.vmType} />
 

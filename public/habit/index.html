@@ -24,8 +24,8 @@
       measurementId: "G-DYNSY3ZPYH"
     };
     firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+    window.auth = firebase.auth();
+    window.db = firebase.firestore();
   </script>
 </head>
 
@@ -98,7 +98,7 @@
       <!-- Topbar -->
       <header class="topbar">
         <div class="topbar-left">
-          <a href="/" class="btn-back-home" title="Back to Learnify Home">
+          <a href="/" class="btn-back-home" title="Back to SHAastra Home">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
               <polyline points="15 18 9 12 15 6" />
             </svg>

@@ -827,17 +827,29 @@ async function generateRealAIResponse(message, config) {
     {
       "markdown": "A high-impact, professional summary of the path. Include 'Prerequisites' and 'Estimated Time to Mastery'. Be structured with ## Headers.",
       "plan": {
-        "subject": "(string) Professional Designation (e.g., 'Cybersecurity Defense Specialist')",
-        "days": (number) Total roadmap duration in days,
-        "curriculum": [
+        "subject": "(string) The course name",
+        "days": [
           {
-            "title": "Phase 1: [Phase Name]",
-            "topics": ["Daily Concept 1", "Daily Concept 2", "Daily Concept 3", "Daily Concept 4", "Daily Concept 5"],
-            "practice": "Professional Lab Scenario: Detailed description of the practical challenge."
+            "day": (number),
+            "topic": "(string) specific daily topic",
+            "description": "(string) 1-2 sentences of professional guidance",
+            "docLabel": "(string) documentation name",
+            "docUrl": "(url) official documentation link",
+            "videoLabel": "(string) video tutorial name",
+            "videoUrl": "(url) YouTube search or specific link",
+            "practiceUrl": "(url) search query for practice exercises",
+            "quiz": [
+              { "q": "question text", "options": ["A", "B", "C", "D"], "answer": 0 }
+            ]
           }
         ]
       }
     }
+    
+    IMPORTANT: Provide exactly 5 days per week. For a 30-day plan, provide 30 day objects.
+    Each day MUST be unique and build upon the previous.
+    If the user asks for a general question (not a plan), use the 'general' path.
+
 
     5. If the user is just chatting, be an encouraging Mentor:
     { "markdown": "Encouraging professional mentoring text..." }

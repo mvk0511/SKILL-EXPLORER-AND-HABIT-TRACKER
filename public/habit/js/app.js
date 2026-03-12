@@ -295,7 +295,7 @@ const App = {
       <div class="card-body">
         <div class="habit-name" style="margin-bottom:4px">${habit.emoji || '⭐'} ${habit.name}</div>
         <div style="font-size:10px; color:var(--text-muted); margin-bottom:12px; font-weight:500; opacity:0.7">
-          Created ${new Date(habit.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          Created ${habit.createdAt ? new Date(habit.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently'}
         </div>
         <div class="streak-badge${streak === 0 ? ' cold' : ''}" style="margin-bottom:16px;">
           <span class="flame">${streak > 0 ? '🔥' : '💤'}</span>

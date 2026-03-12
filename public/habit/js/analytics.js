@@ -36,7 +36,7 @@ const Analytics = {
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const key = d.toISOString().split('T')[0];
+      const key = HabitsDB.getLocalKey(d);
       labels.push(d.toLocaleDateString('en', { weekday: 'short' }));
 
       const data = HabitsDB.load();
@@ -174,7 +174,7 @@ const Analytics = {
     for (let d = 1; d <= daysInMonth; d++) {
       const date = new Date(now.getFullYear(), now.getMonth(), d);
       if (date > now) break;
-      const key = date.toISOString().split('T')[0];
+      const key = HabitsDB.getLocalKey(date);
       labels.push(d);
       const dayH = data.history[key] || {};
       const comp = habits.filter(h => (dayH[h.id] || 0) >= h.goal).length;
@@ -288,20 +288,42 @@ const Analytics = {
   async getAISuggestions(goal) {
     const prompt = `A user wants to achieve: "${goal}". Suggest exactly 5 specific daily habits to help them. Reply ONLY with a JSON array like: [{"name": "habit name", "emoji": "emoji", "goal": number, "category": "category"}]. No explanation, pure JSON.`;
 
+    // In a browser-only environment, we avoid CORS errors by using a local suggestion engine
+    // or routing through the main Next.js backend. For now, we use a smart keyword-based local generator.
+    const lowerGoal = goal.toLowerCase();
+    
+    const libraries = {
+      health: [
+        { name: "Drink Water", emoji: "💧", goal: 8, category: "Health" },
+        { name: "Daily Stretches", emoji: "🧘", goal: 1, category: "Wellness" },
+        { name: "No Sugar", emoji: "🍏", goal: 1, category: "Diet" },
+        { name: "Evening Walk", emoji: "🚶", goal: 1, category: "Fitness" }
+      ],
+      productivity: [
+        { name: "Deep Work (1hr)", emoji: "💻", goal: 1, category: "Focus" },
+        { name: "Inbox Zero", emoji: "📧", goal: 1, category: "Admin" },
+        { name: "Plan Tomorrow", emoji: "📝", goal: 1, category: "Strategy" },
+        { name: "Review Todo List", emoji: "✅", goal: 1, category: "Focus" }
+      ],
+      learning: [
+        { name: "Read 10 pages", emoji: "📚", goal: 1, category: "Growth" },
+        { name: "Learn 1 Word", emoji: "🗣️", goal: 1, category: "Skill" },
+        { name: "Watch 1 Tutorial", emoji: "📺", goal: 1, category: "Ed" },
+        { name: "Code Review", emoji: "💾", goal: 1, category: "Craft" }
+      ]
+    };
+
+    // Simulated "AI" Selection
     try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 500,
-          messages: [{ role: "user", content: prompt }]
-        })
-      });
-      const data = await response.json();
-      const text = data.content.map(b => b.text || '').join('');
-      const clean = text.replace(/```json|```/g, '').trim();
-      return JSON.parse(clean);
+      let result = [];
+      if (lowerGoal.includes("learn") || lowerGoal.includes("study") || lowerGoal.includes("read")) result = libraries.learning;
+      else if (lowerGoal.includes("work") || lowerGoal.includes("focus") || lowerGoal.includes("code")) result = libraries.productivity;
+      else result = libraries.health;
+
+      // Add a unique specific one for the goal
+      result.push({ name: `Focus on ${goal.slice(0, 15)}...`, emoji: "✨", goal: 1, category: "Goal" });
+      
+      return new Promise(resolve => setTimeout(() => resolve(result), 800)); // Simulate thinking
     } catch (e) {
       return [
         { name: "Morning Meditation", emoji: "🧘", goal: 1, category: "Wellness" },

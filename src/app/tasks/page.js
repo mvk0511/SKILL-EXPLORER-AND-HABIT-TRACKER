@@ -144,7 +144,7 @@ export default function TasksPage() {
             <div className={styles.emptyIcon}>📅</div>
             <h2 className={styles.emptyTitle}>No plans active yet</h2>
             <p className={styles.emptyText}>
-              Go to the AI Study Planner to generate a roadmap, or use the "Create" button above to start a fresh schedule manually!
+              Go to the AI Study Planner to generate a roadmap, or use the &quot;Create&quot; button above to start a fresh schedule manually!
             </p>
             <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
               <Link href="/planner" className="btn btn-primary btn--lg">

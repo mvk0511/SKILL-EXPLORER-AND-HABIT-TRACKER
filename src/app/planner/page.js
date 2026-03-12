@@ -417,7 +417,7 @@ export default function PlannerPage() {
               value={input}
               onChange={(e) => { setInput(e.target.value); autoResize(); }}
               onKeyDown={handleKeyDown}
-              placeholder='Ask me anything — "30-day Python plan", "What is recursion?", "thinnava?" 😄'
+              placeholder='Ask me anything — &quot;30-day Python plan&quot;, &quot;What is recursion?&quot;, &quot;thinnava?&quot; 😄'
               rows={1}
               disabled={isTyping} />
             <button

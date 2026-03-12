@@ -22,7 +22,7 @@ const HabitsDB = {
     try {
       const data = this.load();
       const xp = this.getXP();
-      await db.collection("users").doc(this.currentUser.uid).set({
+      await window.db.collection("users").doc(this.currentUser.uid).set({
         habits: data.habits,
         habitsHistory: data.history,
         habitsXP: xp
@@ -85,13 +85,16 @@ const HabitsDB = {
     this.save(data);
   },
 
-  // Progress for today
-  getTodayKey() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
+  // Date key helper: YYYY-MM-DD in LOCAL timezone (avoids UTC shift)
+  getLocalKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
+  },
+
+  getTodayKey() {
+    return this.getLocalKey();
   },
 
   getTodayProgress(habitId) {
@@ -134,7 +137,7 @@ const HabitsDB = {
     checkDate.setHours(0, 0, 0, 0);
 
     for (let i = 0; i < 365; i++) {
-      const dateStr = checkDate.toISOString().split('T')[0];
+      const dateStr = this.getLocalKey(checkDate);
       if (sorted.includes(dateStr)) {
         streak++;
       } else if (i > 0) {
@@ -151,7 +154,7 @@ const HabitsDB = {
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const key = d.toISOString().split('T')[0];
+      const key = this.getLocalKey(d);
       const count = (data.history[key] && data.history[key][habitId]) || 0;
       const habit = data.habits.find(h => h.id === habitId);
       week.push({
@@ -177,7 +180,7 @@ const HabitsDB = {
 
     for (let d = 1; d <= daysInMonth; d++) {
       const date = new Date(year, month, d);
-      const key = date.toISOString().split('T')[0];
+      const key = this.getLocalKey(date);
       const count = (data.history[key] && data.history[key][habitId]) || 0;
       result.push({
         date: key,
@@ -199,7 +202,7 @@ const HabitsDB = {
     for (let i = 364; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      const key = d.toISOString().split('T')[0];
+      const key = this.getLocalKey(d);
       const count = (data.history[key] && data.history[key][habitId]) || 0;
       const level = !habit ? 0 : count === 0 ? 0 : count >= habit.goal ? 4 : count >= habit.goal * 0.75 ? 3 : count >= habit.goal * 0.5 ? 2 : 1;
       result[key] = level;
@@ -215,7 +218,7 @@ const HabitsDB = {
     for (let i = 364; i >= 0; i--) {
       const d = new Date(now);
       d.setDate(d.getDate() - i);
-      const key = d.toISOString().split('T')[0];
+      const key = this.getLocalKey(d);
       const dayHistory = data.history[key] || {};
       const habits = data.habits;
       if (!habits.length) { result[key] = 0; continue; }
@@ -263,12 +266,12 @@ const HabitsDB = {
 // Initialize Cloud Connection
 HabitsDB.initCloudSync = function (onUpdate) {
   if (typeof firebase !== 'undefined') {
-    auth.onAuthStateChanged(async (user) => {
+    window.auth.onAuthStateChanged(async (user) => {
       this.currentUser = user;
       if (user) {
         console.log("Habit Tracker: Connected as", user.email);
         try {
-          const doc = await db.collection("users").doc(user.uid).get();
+          const doc = await window.db.collection("users").doc(user.uid).get();
           if (doc.exists) {
             const data = doc.data();
             const local = this.load();

@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -14,14 +14,43 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   // ─── Progress State ───────────────────────────────────────────────────────
-  const [completedTopics, setCompletedTopics] = useState({});
-  const [skillProgress, setSkillProgress] = useState({});
-  const [studyPlans, setStudyPlans] = useState([]);
-  const [aiConfig, setAiConfig] = useState({ apiKey: "", model: "gemini-1.5-flash" });
-  
-  const [isReady, setIsReady] = useState(false);
+  const [completedTopics, setCompletedTopics] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("learnify_completed");
+      return saved ? JSON.parse(saved) : {};
+    }
+    return {};
+  });
+  const [skillProgress, setSkillProgress] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("learnify_progress");
+      return saved ? JSON.parse(saved) : {};
+    }
+    return {};
+  });
+  const [studyPlans, setStudyPlans] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("learnify_study_plans");
+      return saved ? JSON.parse(saved) : [];
+    }
+    return [];
+  });
+  const [aiConfig, setAiConfig] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("learnify_ai_config");
+      return saved ? JSON.parse(saved) : { apiKey: "", model: "gemini-1.5-flash" };
+    }
+    return { apiKey: "", model: "gemini-1.5-flash" };
+  });
+
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
+
+  // Use refs to avoid dependency cycles in auth/persistence effects
+  const dataRef = useRef({ completedTopics, skillProgress, studyPlans });
+  useEffect(() => {
+    dataRef.current = { completedTopics, skillProgress, studyPlans };
+  }, [completedTopics, skillProgress, studyPlans]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -29,6 +58,7 @@ export function AppProvider({ children }) {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       setAuthLoading(false);
+      
       if (currentUser) {
         try {
           const docRef = doc(db, "users", currentUser.uid);
@@ -40,12 +70,12 @@ export function AppProvider({ children }) {
             if (data.skillProgress) setSkillProgress(data.skillProgress);
             if (data.studyPlans) setStudyPlans(data.studyPlans);
           } else {
-            // First time login - seed with local data if available
+            // Seed new user with current local state
             await setDoc(docRef, {
               email: currentUser.email,
-              completedTopics,
-              skillProgress,
-              studyPlans
+              completedTopics: dataRef.current.completedTopics,
+              skillProgress: dataRef.current.skillProgress,
+              studyPlans: dataRef.current.studyPlans
             }, { merge: true });
           }
         } catch (error) {
@@ -55,24 +85,6 @@ export function AppProvider({ children }) {
     });
 
     return () => unsubscribe();
-  }, []); // Run once on mount
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedCompleted = localStorage.getItem("learnify_completed");
-      if (savedCompleted) setCompletedTopics(JSON.parse(savedCompleted));
-
-      const savedProgress = localStorage.getItem("learnify_progress");
-      if (savedProgress) setSkillProgress(JSON.parse(savedProgress));
-
-      const savedPlans = localStorage.getItem("learnify_study_plans");
-      if (savedPlans) setStudyPlans(JSON.parse(savedPlans));
-
-      const savedAi = localStorage.getItem("learnify_ai_config");
-      if (savedAi) setAiConfig(JSON.parse(savedAi));
-
-      setIsReady(true);
-    }
   }, []);
 
   // ─── Chat / Study Plan State ──────────────────────────────────────────────
@@ -88,31 +100,27 @@ export function AppProvider({ children }) {
 
   // ─── Persist to localStorage & Cloud ──────────────────────────────────────
   useEffect(() => {
-    if (isReady) {
-      localStorage.setItem("learnify_completed", JSON.stringify(completedTopics));
-      if (user) setDoc(doc(db, "users", user.uid), { completedTopics }, { merge: true }).catch(console.error);
-    }
-  }, [completedTopics, isReady, user]);
+    if (typeof window === "undefined") return;
+    localStorage.setItem("learnify_completed", JSON.stringify(completedTopics));
+    if (user) setDoc(doc(db, "users", user.uid), { completedTopics }, { merge: true }).catch(console.error);
+  }, [completedTopics, user]);
 
   useEffect(() => {
-    if (isReady) {
-      localStorage.setItem("learnify_progress", JSON.stringify(skillProgress));
-      if (user) setDoc(doc(db, "users", user.uid), { skillProgress }, { merge: true }).catch(console.error);
-    }
-  }, [skillProgress, isReady, user]);
+    if (typeof window === "undefined") return;
+    localStorage.setItem("learnify_progress", JSON.stringify(skillProgress));
+    if (user) setDoc(doc(db, "users", user.uid), { skillProgress }, { merge: true }).catch(console.error);
+  }, [skillProgress, user]);
 
   useEffect(() => {
-    if (isReady) {
-      localStorage.setItem("learnify_study_plans", JSON.stringify(studyPlans));
-      if (user) setDoc(doc(db, "users", user.uid), { studyPlans }, { merge: true }).catch(console.error);
-    }
-  }, [studyPlans, isReady, user]);
+    if (typeof window === "undefined") return;
+    localStorage.setItem("learnify_study_plans", JSON.stringify(studyPlans));
+    if (user) setDoc(doc(db, "users", user.uid), { studyPlans }, { merge: true }).catch(console.error);
+  }, [studyPlans, user]);
 
   useEffect(() => {
-    if (isReady) {
-      localStorage.setItem("learnify_ai_config", JSON.stringify(aiConfig));
-    }
-  }, [aiConfig, isReady]);
+    if (typeof window === "undefined") return;
+    localStorage.setItem("learnify_ai_config", JSON.stringify(aiConfig));
+  }, [aiConfig]);
 
   // ─── Progress Actions ─────────────────────────────────────────────────────
   const markTopicComplete = (domainId, topicIndex) => {

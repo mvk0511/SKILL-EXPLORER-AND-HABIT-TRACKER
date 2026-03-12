@@ -307,7 +307,7 @@ export default function CodeEditor({ initialCode, initialLanguage = "python" }) 
             output
           ) : (
             <span className={styles.placeholder}>
-              Click "▶ Run Code" to see output here...
+              Click &quot;▶ Run Code&quot; to see output here...
             </span>
           )}
         </pre>
