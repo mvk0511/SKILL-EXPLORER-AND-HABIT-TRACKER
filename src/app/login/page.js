@@ -52,20 +52,38 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
+    setError("");
     try {
       await signInWithPopup(auth, googleProvider);
       router.push("/");
     } catch (err) {
-      setError("Google Login failed.");
+      console.error("Google Login error:", err);
+      if (err.code === 'auth/operation-not-allowed') {
+        setError("Google provider is not enabled in Firebase Console.");
+      } else if (err.code === 'auth/popup-blocked') {
+        setError("Popup blocked by browser. Please allow popups.");
+      } else if (err.code === 'auth/unauthorized-domain') {
+        setError("This domain is not authorized in Firebase Console.");
+      } else {
+        setError(err.message || "Google Login failed.");
+      }
     }
   };
 
   const handleAppleLogin = async () => {
+    setError("");
     try {
       await signInWithPopup(auth, appleProvider);
       router.push("/");
     } catch (err) {
-      setError("Apple Login failed.");
+      console.error("Apple Login error:", err);
+      if (err.code === 'auth/operation-not-allowed') {
+        setError("Apple provider is not enabled in Firebase Console.");
+      } else if (err.code === 'auth/popup-blocked') {
+        setError("Popup blocked by browser. Please allow popups.");
+      } else {
+        setError(err.message || "Apple Login failed.");
+      }
     }
   };
 
@@ -73,7 +91,7 @@ export default function LoginPage() {
     <div className={styles.container}>
       <div className={styles.card}>
         <h1 className={styles.title}>Log in with</h1>
-        
+
         <div className={styles.ssoButtons}>
           <button className={styles.ssoBtn} type="button" onClick={handleGoogleLogin}>
             <GoogleIcon /> Google
@@ -87,28 +105,28 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin}>
           {error && <div style={{ color: "#ff4d4f", marginBottom: "15px", fontSize: "14px", textAlign: "center" }}>{error}</div>}
-          
+
           <div className={styles.inputGroup}>
             <Mail className={styles.inputIcon} />
-            <input 
-              type="email" 
-              placeholder="Email address" 
-              required 
+            <input
+              type="email"
+              placeholder="Email address"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={styles.input} 
+              className={styles.input}
             />
           </div>
 
           <div className={styles.inputGroup}>
             <Lock className={styles.inputIcon} />
-            <input 
-              type="password" 
-              placeholder="Password" 
-              required 
+            <input
+              type="password"
+              placeholder="Password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={styles.input} 
+              className={styles.input}
             />
           </div>
 
